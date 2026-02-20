@@ -8,7 +8,8 @@ const UI_STORAGE_KEY = 'icon-designer-ui';
  */
 export function saveToHash() {
   try {
-    const json = JSON.stringify(getState());
+    const { iconImage, ...hashState } = getState();
+    const json = JSON.stringify(hashState);
     const encoded = btoa(unescape(encodeURIComponent(json)));
     history.replaceState(null, '', '#' + encoded);
   } catch {

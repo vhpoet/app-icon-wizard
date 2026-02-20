@@ -137,6 +137,196 @@ export function buildEffectsSection(container) {
   return section;
 }
 
+// ─── Icon / Logo Section ───────────────────────────────────────────
+
+export function buildIconSection(container) {
+  const section = createSection('Icon / Logo', container);
+  const content = section.querySelector('.section-content');
+
+  // Upload area
+  const uploadArea = document.createElement('div');
+  uploadArea.className = 'icon-upload-area';
+  uploadArea.id = 'icon-upload-area';
+
+  const placeholder = document.createElement('div');
+  placeholder.className = 'upload-placeholder';
+  placeholder.id = 'upload-placeholder';
+  placeholder.innerHTML = `
+    <span class="upload-icon">📁</span>
+    <span class="upload-text">Drop PNG, SVG, or WebP here</span>
+    <span class="upload-hint">or click to browse</span>
+  `;
+  uploadArea.appendChild(placeholder);
+
+  const preview = document.createElement('div');
+  preview.className = 'upload-preview';
+  preview.id = 'upload-preview';
+  preview.hidden = true;
+
+  const previewImg = document.createElement('img');
+  previewImg.className = 'upload-preview-img';
+  previewImg.id = 'upload-preview-img';
+  preview.appendChild(previewImg);
+
+  const removeBtn = document.createElement('button');
+  removeBtn.className = 'upload-remove';
+  removeBtn.id = 'upload-remove';
+  removeBtn.title = 'Remove icon';
+  removeBtn.textContent = '✕';
+  preview.appendChild(removeBtn);
+
+  uploadArea.appendChild(preview);
+
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.id = 'icon-file-input';
+  fileInput.accept = 'image/png,image/svg+xml,image/webp,image/gif';
+  fileInput.style.display = 'none';
+  uploadArea.appendChild(fileInput);
+
+  content.appendChild(uploadArea);
+
+  // Controls container (shown only when an icon is uploaded)
+  const controlsContainer = document.createElement('div');
+  controlsContainer.id = 'icon-controls';
+  controlsContainer.className = 'icon-controls';
+  controlsContainer.hidden = true;
+  content.appendChild(controlsContainer);
+
+  return section;
+}
+
+/**
+ * Render icon transform & effect controls based on current state.
+ */
+export function renderIconControls() {
+  const container = document.getElementById('icon-controls');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const state = getState();
+  if (!state.iconImage) {
+    container.hidden = true;
+    return;
+  }
+  container.hidden = false;
+
+  // ── Transform ──
+  const transformLabel = document.createElement('h4');
+  transformLabel.textContent = 'Transform';
+  container.appendChild(transformLabel);
+
+  container.appendChild(
+    createSliderInput('Size', state.iconSize, { min: 10, max: 100, step: 1, default: 60 }, (v) => setState({ iconSize: v }))
+  );
+  container.appendChild(
+    createSliderInput('Offset X', state.iconOffsetX, { min: -100, max: 100, step: 1, default: 0 }, (v) => setState({ iconOffsetX: v }))
+  );
+  container.appendChild(
+    createSliderInput('Offset Y', state.iconOffsetY, { min: -100, max: 100, step: 1, default: 0 }, (v) => setState({ iconOffsetY: v }))
+  );
+  container.appendChild(
+    createSliderInput('Rotation', state.iconRotate, { min: -180, max: 180, step: 1, default: 0 }, (v) => setState({ iconRotate: v }))
+  );
+
+  // ── Appearance ──
+  const appearanceLabel = document.createElement('h4');
+  appearanceLabel.textContent = 'Appearance';
+  container.appendChild(appearanceLabel);
+
+  container.appendChild(
+    createSliderInput('Opacity', state.iconOpacity, { min: 0, max: 100, step: 1, default: 100 }, (v) => setState({ iconOpacity: v }))
+  );
+  container.appendChild(
+    createSliderInput('Brightness', state.iconBrightness, { min: 50, max: 150, step: 1, default: 100 }, (v) => setState({ iconBrightness: v }))
+  );
+  container.appendChild(
+    createSliderInput('Contrast', state.iconContrast, { min: 50, max: 150, step: 1, default: 100 }, (v) => setState({ iconContrast: v }))
+  );
+  container.appendChild(
+    createSliderInput('Saturate', state.iconSaturate, { min: 0, max: 200, step: 1, default: 100 }, (v) => setState({ iconSaturate: v }))
+  );
+  container.appendChild(
+    createSliderInput('Hue Rotate', state.iconHueRotate, { min: 0, max: 360, step: 1, default: 0 }, (v) => setState({ iconHueRotate: v }))
+  );
+
+  // ── Shadow Toggle ──
+  const shadowToggle = document.createElement('div');
+  shadowToggle.className = 'icon-effect-toggle';
+  const shadowCheck = document.createElement('input');
+  shadowCheck.type = 'checkbox';
+  shadowCheck.id = 'icon-shadow-toggle';
+  shadowCheck.checked = state.iconShadowEnabled;
+  const shadowLbl = document.createElement('label');
+  shadowLbl.htmlFor = 'icon-shadow-toggle';
+  shadowLbl.textContent = 'Drop Shadow';
+  shadowToggle.appendChild(shadowCheck);
+  shadowToggle.appendChild(shadowLbl);
+  container.appendChild(shadowToggle);
+
+  shadowCheck.addEventListener('change', () => {
+    setState({ iconShadowEnabled: shadowCheck.checked });
+    pushHistory();
+    renderIconControls();
+  });
+
+  if (state.iconShadowEnabled) {
+    const shadowParams = document.createElement('div');
+    shadowParams.className = 'icon-effect-params';
+    shadowParams.appendChild(
+      createSliderInput('X', state.iconShadowX, { min: -20, max: 20, step: 1, default: 2 }, (v) => setState({ iconShadowX: v }))
+    );
+    shadowParams.appendChild(
+      createSliderInput('Y', state.iconShadowY, { min: -20, max: 20, step: 1, default: 2 }, (v) => setState({ iconShadowY: v }))
+    );
+    shadowParams.appendChild(
+      createSliderInput('Blur', state.iconShadowBlur, { min: 0, max: 40, step: 1, default: 8 }, (v) => setState({ iconShadowBlur: v }))
+    );
+    shadowParams.appendChild(
+      createColorInput('Color', state.iconShadowColor, (v) => setState({ iconShadowColor: v }))
+    );
+    shadowParams.appendChild(
+      createSliderInput('Opacity', state.iconShadowOpacity, { min: 0, max: 100, step: 1, default: 50 }, (v) => setState({ iconShadowOpacity: v }))
+    );
+    container.appendChild(shadowParams);
+  }
+
+  // ── Glow Toggle ──
+  const glowToggle = document.createElement('div');
+  glowToggle.className = 'icon-effect-toggle';
+  const glowCheck = document.createElement('input');
+  glowCheck.type = 'checkbox';
+  glowCheck.id = 'icon-glow-toggle';
+  glowCheck.checked = state.iconGlowEnabled;
+  const glowLbl = document.createElement('label');
+  glowLbl.htmlFor = 'icon-glow-toggle';
+  glowLbl.textContent = 'Glow';
+  glowToggle.appendChild(glowCheck);
+  glowToggle.appendChild(glowLbl);
+  container.appendChild(glowToggle);
+
+  glowCheck.addEventListener('change', () => {
+    setState({ iconGlowEnabled: glowCheck.checked });
+    pushHistory();
+    renderIconControls();
+  });
+
+  if (state.iconGlowEnabled) {
+    const glowParams = document.createElement('div');
+    glowParams.className = 'icon-effect-params';
+    glowParams.appendChild(
+      createSliderInput('Blur', state.iconGlowBlur, { min: 2, max: 40, step: 1, default: 15 }, (v) => setState({ iconGlowBlur: v }))
+    );
+    glowParams.appendChild(
+      createColorInput('Color', state.iconGlowColor, (v) => setState({ iconGlowColor: v }))
+    );
+    glowParams.appendChild(
+      createSliderInput('Opacity', state.iconGlowOpacity, { min: 0, max: 100, step: 1, default: 60 }, (v) => setState({ iconGlowOpacity: v }))
+    );
+    container.appendChild(glowParams);
+  }
+}
+
 /**
  * Render the effect layers list based on current state.
  */

@@ -28,6 +28,28 @@ export function createDefaultState() {
     // Shape
     shape: 'squircle',
 
+    // Icon / Logo overlay
+    iconImage: null,
+    iconSize: 60,
+    iconOffsetX: 0,
+    iconOffsetY: 0,
+    iconRotate: 0,
+    iconOpacity: 100,
+    iconShadowEnabled: false,
+    iconShadowX: 2,
+    iconShadowY: 2,
+    iconShadowBlur: 8,
+    iconShadowColor: '#000000',
+    iconShadowOpacity: 50,
+    iconGlowEnabled: false,
+    iconGlowBlur: 15,
+    iconGlowColor: '#FFFFFF',
+    iconGlowOpacity: 60,
+    iconBrightness: 100,
+    iconContrast: 100,
+    iconSaturate: 100,
+    iconHueRotate: 0,
+
     // Effects — one entry per available effect, all disabled by default
     effects: EFFECTS.map((effect) => ({
       key: effect.key,

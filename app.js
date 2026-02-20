@@ -11,11 +11,13 @@ import {
   buildBackgroundSection,
   buildFontSection,
   buildEffectsSection,
+  buildIconSection,
   renderPresetGrid,
   renderPresetParams,
   renderTextureGrid,
   renderTextureParams,
   renderEffectList,
+  renderIconControls,
 } from './ui/layout.js';
 
 // ─── Export Mode (Puppeteer) ────────────────────────────────────────
@@ -117,13 +119,21 @@ function getVisualCenterOffset(text, fontFamily, weight, fontSize) {
   return (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent
         - m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 2;
 }
-
+/** Convert hex color + opacity (0–100) to rgba string. */
+const hexToRgba = (hex, opacity) => {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r},${g},${b},${opacity / 100})`;
+};
 // ─── Initialize ────────────────────────────────────────────────────
 
 restore();
 initHistory();
 
 const configSections = document.getElementById('config-sections');
+// Place Icon upload first for easier access
+buildIconSection(configSections);
 buildBackgroundSection(configSections);
 buildFontSection(configSections);
 buildEffectsSection(configSections);
@@ -134,6 +144,7 @@ renderPresetParams();
 renderTextureGrid();
 renderTextureParams();
 renderEffectList();
+renderIconControls();
 
 // ─── Text Input ────────────────────────────────────────────────────
 
@@ -143,6 +154,73 @@ textInput.addEventListener('input', () => {
   setState({ text: textInput.value });
 });
 textInput.addEventListener('change', () => pushHistory());
+
+// ─── Icon Upload ──────────────────────────────────────────────────────
+
+const iconUploadArea = document.getElementById('icon-upload-area');
+const iconFileInput = document.getElementById('icon-file-input');
+const uploadPlaceholder = document.getElementById('upload-placeholder');
+const uploadPreview = document.getElementById('upload-preview');
+const uploadPreviewImg = document.getElementById('upload-preview-img');
+const uploadRemove = document.getElementById('upload-remove');
+
+iconUploadArea.addEventListener('click', (e) => {
+  if (e.target === uploadRemove || uploadRemove.contains(e.target)) return;
+  iconFileInput.click();
+});
+
+iconUploadArea.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  iconUploadArea.classList.add('dragover');
+});
+
+iconUploadArea.addEventListener('dragleave', () => {
+  iconUploadArea.classList.remove('dragover');
+});
+
+iconUploadArea.addEventListener('drop', (e) => {
+  e.preventDefault();
+  iconUploadArea.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) handleIconFile(file);
+});
+
+iconFileInput.addEventListener('change', () => {
+  if (iconFileInput.files[0]) handleIconFile(iconFileInput.files[0]);
+  iconFileInput.value = '';
+});
+
+uploadRemove.addEventListener('click', (e) => {
+  e.stopPropagation();
+  setState({ iconImage: null });
+  pushHistory();
+  renderIconControls();
+  updateUploadPreview();
+});
+
+function handleIconFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    setState({ iconImage: reader.result });
+    pushHistory();
+    renderIconControls();
+    updateUploadPreview();
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateUploadPreview() {
+  const state = getState();
+  if (state.iconImage) {
+    uploadPlaceholder.hidden = true;
+    uploadPreview.hidden = false;
+    uploadPreviewImg.src = state.iconImage;
+  } else {
+    uploadPlaceholder.hidden = false;
+    uploadPreview.hidden = true;
+    uploadPreviewImg.src = '';
+  }
+}
 
 // ─── Font Picker (simplified — type to set) ────────────────────────
 
@@ -321,6 +399,55 @@ function updateAll() {
         textureEl.style.opacity = '';
       }
     }
+
+    // Icon image overlay
+    let iconImg = icon.querySelector('.icon-image');
+    if (state.iconImage) {
+      if (!iconImg) {
+        iconImg = document.createElement('img');
+        iconImg.className = 'icon-image';
+        const txtEl = icon.querySelector('.icon-text');
+        icon.insertBefore(iconImg, txtEl);
+      }
+      iconImg.src = state.iconImage;
+      iconImg.hidden = false;
+      iconImg.style.width = state.iconSize + '%';
+      iconImg.style.height = state.iconSize + '%';
+
+      const offsetX = state.iconOffsetX * scale;
+      const offsetY = state.iconOffsetY * scale;
+      let imgTransform = `translate(${offsetX}px, ${offsetY}px)`;
+      if (state.iconRotate !== 0) imgTransform += ` rotate(${state.iconRotate}deg)`;
+      iconImg.style.transform = imgTransform;
+
+      iconImg.style.opacity = state.iconOpacity / 100;
+
+      // Build CSS filters
+      const filters = [];
+      if (state.iconBrightness !== 100) filters.push(`brightness(${state.iconBrightness / 100})`);
+      if (state.iconContrast !== 100) filters.push(`contrast(${state.iconContrast / 100})`);
+      if (state.iconSaturate !== 100) filters.push(`saturate(${state.iconSaturate / 100})`);
+      if (state.iconHueRotate !== 0) filters.push(`hue-rotate(${state.iconHueRotate}deg)`);
+
+      if (state.iconShadowEnabled) {
+        const sx = Math.round(state.iconShadowX * scale);
+        const sy = Math.round(state.iconShadowY * scale);
+        const sb = Math.round(state.iconShadowBlur * scale);
+        filters.push(`drop-shadow(${sx}px ${sy}px ${sb}px ${hexToRgba(state.iconShadowColor, state.iconShadowOpacity)})`);
+      }
+
+      if (state.iconGlowEnabled) {
+        const gb = Math.round(state.iconGlowBlur * scale);
+        const rgba = hexToRgba(state.iconGlowColor, state.iconGlowOpacity);
+        filters.push(`drop-shadow(0 0 ${gb}px ${rgba})`);
+        filters.push(`drop-shadow(0 0 ${Math.round(gb / 2)}px ${rgba})`);
+      }
+
+      iconImg.style.filter = filters.length > 0 ? filters.join(' ') : '';
+    } else if (iconImg) {
+      iconImg.hidden = true;
+      iconImg.style.filter = '';
+    }
   }
 
   // Apply to all icon text elements
@@ -379,6 +506,8 @@ subscribe(() => {
     renderTextureGrid();
     renderTextureParams();
     renderEffectList();
+    renderIconControls();
+    updateUploadPreview();
     fontSearch.value = getState().font;
   }
 });
@@ -457,5 +586,6 @@ if (initialFont !== 'Big Shoulders Display') {
 }
 
 updateAll();
+updateUploadPreview();
 
 } // end initApp

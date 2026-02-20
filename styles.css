@@ -642,6 +642,166 @@ body {
   overflow: hidden;
 }
 
+/* ─── Icon Upload ───────────────────────────────────────────────── */
+
+.icon-upload-area {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.icon-upload-area:hover,
+.icon-upload-area.dragover {
+  border-color: var(--accent);
+  background: rgba(91, 138, 245, 0.05);
+}
+
+body.light .icon-upload-area:hover,
+body.light .icon-upload-area.dragover {
+  background: rgba(91, 138, 245, 0.08);
+}
+
+.upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+}
+
+.upload-icon {
+  font-size: 28px;
+  opacity: 0.6;
+}
+
+.upload-text {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.upload-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.upload-preview {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.upload-preview-img {
+  max-width: 100%;
+  max-height: 120px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background-image:
+    linear-gradient(45deg, #ccc 25%, transparent 25%),
+    linear-gradient(-45deg, #ccc 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #ccc 75%),
+    linear-gradient(-45deg, transparent 75%, #ccc 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+}
+
+body.light .upload-preview-img {
+  background-image:
+    linear-gradient(45deg, #e0e0e0 25%, transparent 25%),
+    linear-gradient(-45deg, #e0e0e0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e0e0e0 75%),
+    linear-gradient(-45deg, transparent 75%, #e0e0e0 75%);
+}
+
+.upload-remove {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg-section);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s;
+  line-height: 1;
+}
+
+.upload-remove:hover {
+  background: #e53935;
+  color: #fff;
+  border-color: #e53935;
+}
+
+/* ─── Icon Controls ─────────────────────────────────────────────── */
+
+.icon-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.icon-controls h4 {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--text-muted);
+  margin: 8px 0 0;
+}
+
+.icon-controls h4:first-child {
+  margin-top: 0;
+}
+
+.icon-effect-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 4px;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+}
+
+.icon-effect-toggle input[type="checkbox"] {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.icon-effect-toggle label {
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.icon-effect-params {
+  padding-left: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ─── Icon Image Overlay ────────────────────────────────────────── */
+
+.icon-image {
+  position: absolute;
+  z-index: 1;
+  object-fit: contain;
+  pointer-events: none;
+}
+
 /* ─── Responsive ────────────────────────────────────────────────── */
 
 @media (max-width: 1000px) {
